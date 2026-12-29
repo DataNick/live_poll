@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from sqlalchemy.orm import Session
 
 from backend.database import engine
@@ -26,3 +26,20 @@ def create_poll(data: PollCreate):
         session.commit() #write to postgres
         # 5. commit
         return PollRead.model_validate(poll)
+
+@app.get("/polls/{poll_id}", response_model=PollRead)
+def get_poll(poll_id: int):
+  #open a database session and close it when the block end
+  #engine keeps small set of connections. 
+  # need to close them to give them back so new requests won't hang
+    with Session(engine) as session:
+        #pass in model name to run the check on the relevant table
+        #don't need column since get() always searches on primary key
+        poll = session.get(Poll, poll_id)
+        if poll is None:
+          raise HTTPException(status_code=404, detail="Poll not found.") 
+
+        return PollRead.model_validate(poll)
+
+        
+        
