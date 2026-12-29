@@ -14,9 +14,17 @@ services:
     ports:
       - "8000:8000"
     environment:
-      DATABASE_URL: postgresql+psycopg://poll:poll@db:5433/live_poll
+      DATABASE_URL: postgresql+psycopg://poll:poll@db:5432/live_poll
     depends_on:
       - db
+    command: uv run --no-sync uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
+    develop:
+      watch:
+        - action: sync
+          path: ./backend/src
+          target: /app/src
+        - action: rebuild
+          path: ./backend/pyproject.toml
 
 volumes:
   db_data:
