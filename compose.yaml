@@ -8,7 +8,15 @@ services:
     ports:
       - "5433:5432"
     volumes:
-      - db_data:/var/liv/postgresql/data #keeps data between restarts
+      - db_data:/var/lib/postgresql/data #keeps data between restarts
+  api:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://poll:poll@db:5433/live_poll
+    depends_on:
+      - db
 
 volumes:
   db_data:
