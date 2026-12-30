@@ -12,6 +12,7 @@ class PollCreate(BaseModel):
 
 class VoteCreate(BaseModel):
   option_id: int
+  voter_id: str
 
 # responses
 class OptionRead(BaseModel):
