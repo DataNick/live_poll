@@ -1,10 +1,11 @@
 from fastapi import FastAPI, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy import func, select
 
 from backend.database import engine
 from backend.models import Option, Poll, Vote
-from backend.schemas import PollCreate, PollRead, VoteCreate
+from backend.schemas import PollCreate, PollRead, VoteCreate, OptionResult
 
 app = FastAPI()
 
@@ -58,3 +59,22 @@ def create_vote(poll_id: int, data: VoteCreate):
             raise HTTPException(status_code=409, detail="You already voted on this poll.")
 
         return {"option_id": data.option_id}
+
+@app.get("/polls/{poll_id}/results", response_model=list[OptionResult])
+def get_results(poll_id: int):
+  with Session(engine) as session:
+      poll = session.get(Poll, poll_id)
+      if poll is None:
+          raise HTTPException(status_code=404, detail="Poll not found.")
+      # get poll, raise code if none
+      query = (
+          select(Option.id, Option.text, func.count(Vote.id).label("votes"))
+          .outerjoin(Vote, Vote.option_id == Option.id)
+          .where(Option.poll_id == poll_id)
+          .group_by(Option.id)
+          .order_by(Option.id)
+          )
+      rows = session.execute(query).all()
+      #for r in rows, make an OptionResult
+      return [OptionResult(id=r.id, text=r.text, votes=r.votes) for r in rows]
+              
