@@ -12,12 +12,18 @@ class PollCreate(BaseModel):
 
 class VoteCreate(BaseModel):
   option_id: int
+  voter_id: str
 
 # responses
 class OptionRead(BaseModel):
   model_config = ConfigDict(from_attributes=True)
   id: int
   text: str
+
+class OptionResult(BaseModel):
+  id: int
+  text: str
+  votes: int
 
 class PollRead(BaseModel):
   model_config = ConfigDict(from_attributes=True)
