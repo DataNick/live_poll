@@ -20,6 +20,11 @@ class OptionRead(BaseModel):
   id: int
   text: str
 
+class OptionResult(BaseModel):
+  id: int
+  text: str
+  votes: int
+
 class PollRead(BaseModel):
   model_config = ConfigDict(from_attributes=True)
   id: int
